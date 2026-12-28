@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VGA Pong (640×480 @ 60 Hz) — Project &amp; Interview Guide</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm 14mm 16mm 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2430; margin: 0; font-size: 9.7pt; line-height: 1.48; }
+  .hero { background: #132238; color: #fff; padding: 18px 22px; border-radius: 8px; margin-bottom: 14px; border-left: 6px solid #f59e0b; }
+  .hero h1 { margin: 0 0 4px 0; font-size: 19pt; }
+  .hero .sub { color: #fde68a; font-size: 9.5pt; }
+  .badges { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { background: #263954; color: #fcd34d; padding: 2px 8px; border-radius: 12px; font-size: 8pt; font-weight: 600; }
+  h2 { font-size: 12pt; color: #132238; border-bottom: 2px solid #f59e0b; padding-bottom: 3px; margin: 14px 0 7px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 8.8pt; }
+  th, td { border: 1px solid #d5dbe8; padding: 5px 7px; text-align: left; }
+  th { background: #fff7e6; color: #5c3a06; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; background: #f2f4f8; padding: 1px 4px; border-radius: 3px; }
+  .diagram-box { background: #f8faff; border: 1px solid #d5dbe8; border-radius: 6px; padding: 10px; margin: 6px 0 10px 0; text-align: center; }
+  .issue { background: #fff6f6; border: 1px solid #f0c2c2; border-left: 5px solid #d64545; border-radius: 5px; padding: 8px 11px; margin: 7px 0; }
+  .issue .tag { color: #b52b2b; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; }
+  .fix { background: #f2fbf5; border: 1px solid #bde5c8; border-left: 5px solid #2e9e54; border-radius: 5px; padding: 8px 11px; margin: 7px 0; }
+  .fix .tag { color: #1d753b; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; }
+  .qa { background: #f6f8fc; border: 1px solid #d5dfef; border-radius: 5px; padding: 7px 11px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>VGA Pong Game — 640×480 @ 60 Hz</h1>
+  <div class="sub">Terasic DE10-Lite &bull; 25 MHz Pixel Clock &bull; Real-Time 12-Bit RGB Renderer &bull; AI Demo &amp; 2-Player Mode</div>
+  <div class="badges">
+    <span class="badge">640×480 @ 60 Hz</span>
+    <span class="badge">800×525 Frame</span>
+    <span class="badge">12-Bit RGB DAC</span>
+    <span class="badge">4/4 Full-Frame PASS</span>
+  </div>
+</div>
+
+<h2>1. Project Overview</h2>
+<p>A real-time hardware <strong>Pong arcade game</strong> driving a standard VGA monitor directly from the DE10-Lite's 12-bit resistor-ladder DAC (<code>VGA_R/G/B[3:0]</code>, <code>VGA_HS</code>, <code>VGA_VS</code>). Features a derived <code>25 MHz</code> pixel clock, exact <code>800×525</code> frame timing, bounce physics, score tracking on <code>HEX1–HEX0</code>, and an AI auto-play switch (<code>SW[9]=1</code>).</p>
+
+<h2>2. Architecture &amp; Block Diagram</h2>
+<div class="diagram-box">
+<svg viewBox="0 0 700 135" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs><marker id="va" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#1b3352"/></marker></defs>
+  <rect x="8" y="34" width="98" height="60" rx="6" fill="#fff2df" stroke="#e09b3d"/>
+  <text x="57" y="57" font-size="9.5" text-anchor="middle" font-weight="700">50 MHz ÷ 2</text>
+  <text x="57" y="73" font-size="8.2" text-anchor="middle">pix_clk = 25 MHz</text>
+
+  <rect x="136" y="24" width="144" height="80" rx="6" fill="#132238" stroke="#0d1726"/>
+  <text x="208" y="48" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">vga_sync.v</text>
+  <text x="208" y="65" font-size="8.2" text-anchor="middle" fill="#c7d6ed">H: 640+16+96+48 = 800</text>
+  <text x="208" y="79" font-size="8.2" text-anchor="middle" fill="#c7d6ed">V: 480+10+2+33 = 525</text>
+  <text x="208" y="93" font-size="7.8" text-anchor="middle" fill="#fcd34d">frame_tick @ 60 Hz</text>
+
+  <rect x="312" y="24" width="186" height="80" rx="6" fill="#1f3c5c" stroke="#13263d"/>
+  <text x="405" y="48" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">pong_game.v</text>
+  <text x="405" y="65" font-size="8.2" text-anchor="middle" fill="#d0e4fa">Paddles • Ball • Wall Bounce</text>
+  <text x="405" y="79" font-size="8.2" text-anchor="middle" fill="#d0e4fa">AI Track (SW[9]) / Manual</text>
+  <text x="405" y="93" font-size="7.8" text-anchor="middle" fill="#fde68a">12-bit RGB Pixel Mux</text>
+
+  <rect x="530" y="24" width="160" height="36" rx="5" fill="#e6f7ee" stroke="#2e9e54"/>
+  <text x="610" y="46" font-size="9.5" text-anchor="middle" font-weight="700" fill="#17522c">VGA Monitor (RGB+HS/VS)</text>
+  <rect x="530" y="68" width="160" height="36" rx="5" fill="#eef2fb" stroke="#5b8cff"/>
+  <text x="610" y="90" font-size="9.5" text-anchor="middle" font-weight="700" fill="#1b2e63">HEX1..0 Score (0–9)</text>
+
+  <line x1="106" y1="64" x2="134" y2="64" stroke="#1b3352" stroke-width="1.5" marker-end="url(#va)"/>
+  <line x1="280" y1="64" x2="310" y2="64" stroke="#1b3352" stroke-width="1.5" marker-end="url(#va)"/>
+  <line x1="498" y1="42" x2="528" y2="42" stroke="#1b3352" stroke-width="1.5" marker-end="url(#va)"/>
+  <line x1="498" y1="86" x2="528" y2="86" stroke="#1b3352" stroke-width="1.5" marker-end="url(#va)"/>
+</svg>
+</div>
+
+<h2>3. DE10-Lite Operation Guide</h2>
+<table>
+  <tr><th>Control</th><th>Function</th></tr>
+  <tr><td><code>SW[9] = 1</code></td><td>AI Demo Mode — both paddles automatically track the ball (ideal for recording)</td></tr>
+  <tr><td><code>SW[9] = 0</code></td><td>Manual Mode: <code>SW[0]/SW[1]</code> left paddle UP/DOWN; <code>SW[2]/SW[3]</code> right paddle UP/DOWN</td></tr>
+  <tr><td><code>KEY[0]</code></td><td>Reset game, ball position, and score</td></tr>
+  <tr><td><code>HEX1–HEX0</code></td><td>Left / Right score (<code>0</code>–<code>9</code>)</td></tr>
+</table>
+
+<h2>4. Engineering Challenges &amp; Solutions (Interview Story)</h2>
+<div class="issue"><div class="tag">Challenge 1 — Pixel Clock Accuracy Without Vendor-Locked PLL IP</div><p>Standard <code>640×480@60Hz</code> specifies <code>25.175 MHz</code>. Using an Altera-specific PLL megafunction ties the code to one FPGA vendor and hurts portability.</p></div>
+<div class="fix"><div class="tag">Solution 1 — Portable 25 MHz Clock Divider + Generated Clock SDC</div><p>Divided the onboard <code>50 MHz</code> oscillator by 2 (<code>25.000 MHz</code>, only <strong>0.69%</strong> off — well inside every VGA monitor's sync tolerance) and constrained it cleanly via <code>create_generated_clock</code> in <code>vga_pong.sdc</code>. Fully portable to Xilinx, Intel, or Lattice FPGAs!</p></div>
+<div class="issue"><div class="tag">Challenge 2 — Screen Tearing &amp; Blanking Color Bleed</div><p>Updating ball/paddle positions mid-screen causes tearing, and driving non-zero RGB during blanking confuses monitor black-level calibration.</p></div>
+<div class="fix"><div class="tag">Solution 2 — Frame-Tick Update &amp; Strict Blanking Gate</div><p>Game physics update strictly once per frame on <code>frame_tick</code> (start of vertical blanking), and RGB outputs are forced to <code>0</code> whenever <code>!visible</code> — verified across all <code>420,000</code> pixel clocks of a full frame in <code>pong_tb.sv</code>.</p></div>
+
+<h2>5. Verification &amp; Interview Q&amp;A</h2>
+<table>
+  <tr><th>Check in <code>pong_tb.sv</code></th><th>Result</th></tr>
+  <tr><td>Visible pixels per frame == <code>640 × 480</code> (<code>307,200</code>)</td><td><strong>PASS</strong></td></tr>
+  <tr><td>HSync active-LOW pulse width == <code>96</code> pixel clocks</td><td><strong>PASS</strong></td></tr>
+  <tr><td>RGB strictly <code>0</code> during entire H/V blanking interval</td><td><strong>PASS</strong></td></tr>
+  <tr><td>Ball moves properly on <code>frame_tick</code></td><td><strong>PASS</strong></td></tr>
+</table>
+<div class="qa"><strong>Q: How does a monitor know where a frame starts?</strong><br>Via active-LOW <code>HSync</code> (96 clocks per line) and <code>VSync</code> (2 lines per frame). Total refresh rate = <code>25,000,000 / (800 × 525) = 59.52 Hz</code>.</div>
+<div class="qa"><strong>Q: Why force RGB to 0 outside <code>visible</code>?</strong><br>Monitors sample RGB during blanking to calibrate the black level; any stray voltage shifts the entire screen's brightness or breaks sync lock.</div>
+</body>
+</html>
