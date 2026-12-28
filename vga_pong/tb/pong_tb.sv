@@ -33,6 +33,7 @@ module pong_tb;
         else      begin $display("[FAIL] %s (t=%0t)", msg, $time); failed++; end
     endtask
 
+    int vs_low=0, ticks=0, timing_errors=0;
     int vis_pixels = 0;
     int hsync_low_clks = 0;
     int blank_rgb_errs = 0;
@@ -48,6 +49,11 @@ module pong_tb;
         // Check one full 800x525 frame
         for (int c = 0; c < 800 * 525; c++) begin
             @(posedge pix_clk); #1;
+            if (!vsync) vs_low++;
+            if (frame_tick) ticks++;
+            if (hsync !== !(h_pos>=656 && h_pos<752) ||
+                vsync !== !(v_pos>=490 && v_pos<492) ||
+                visible !== (h_pos<640 && v_pos<480)) timing_errors++;
             if (visible) vis_pixels++;
             if (v_pos == 0 && !hsync) hsync_low_clks++;
             if (!visible && (red != 0 || green != 0 || blue != 0))
@@ -57,6 +63,9 @@ module pong_tb;
         check("Visible pixels per frame == 640*480 (307200)", vis_pixels == 640 * 480);
         check("HSync pulse width == 96 pixel clocks",          hsync_low_clks == 96);
         check("RGB strictly 0 during blanking interval",       blank_rgb_errs == 0);
+        check("Two VSYNC lines",vs_low==1600);
+        check("One frame tick",ticks==1);
+        check("Sync and active windows at every pixel",timing_errors==0);
         check("Ball moved after 1 frame tick",
               (u_game.ball_x != ball_x_start) && (u_game.ball_y != ball_y_start));
 

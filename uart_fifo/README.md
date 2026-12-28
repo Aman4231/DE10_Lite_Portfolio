@@ -1,11 +1,33 @@
-# UART TX/RX + RX FIFO (115200 baud, 8N1 — DE10-Lite)
+# UART transceiver with receive FIFO
 
-A complete **8N1 UART transceiver** (`uart_tx.v` + `uart_rx.v`) paired with a **16-byte synchronous RX FIFO** (`sync_fifo.v`), running on the **Terasic DE10-Lite (`10M50DAF484C7G`)** with instant **internal loopback** (no extra cables needed) and optional external GPIO mode (`ARDUINO_IO[1:0]`).
+An 8N1 UART at 115200 baud with a 16-byte receive FIFO, internal loopback and external GPIO mode on DE10-Lite.
+
+[Original bring-up guide (PDF)](docs/uart_fifo_guide.pdf) | [RTL](rtl/) | [Testbench](tb/uart_tb.sv) | [DE10-Lite portfolio](https://github.com/Aman4231/DE10_Lite_Portfolio)
+
+## Verification plan
+
+Bit-period mismatch, overflow, glitches and bad stop bits. **37 checks passed** in the [recorded regression](https://github.com/Aman4231/DE10_Lite_Portfolio/blob/main/RESULTS.md).
+
+## Run the simulation
+
+From the repository root, run the following command with ModelSim on your path.
+
+~~~sh
+vsim -c -do run.do
+~~~
+
+The [simulation script](run.do) runs the default bench. For the full matrix, see the [Python runner](https://github.com/Aman4231/DE10_Lite_Portfolio/blob/main/regress.py).
+
+The receiver uses 64 clocks per bit in simulation. External frames at 63 and 65 clocks per bit check tolerance in both directions. A 17-byte burst must preserve the oldest 16 bytes in order. These two offsets do not establish a maximum baud-rate tolerance.
+
+## Build for the board
+
+Open [the Quartus project](fpga/uart_fifo.qpf) in Quartus Prime Lite with MAX 10 support installed. Select **Processing > Start Compilation**, then use **Tools > Programmer** to load the generated SOF onto the DE10-Lite.
 
 ## Files
 
 ```text
-uart_fifo/
+uart-rx-fifo/
 ├── rtl/
 │   ├── uart_tx.v       # 8N1 UART transmitter (115200 baud @ 50 MHz)
 │   ├── uart_rx.v       # 8N1 UART receiver (2-FF sync, mid-bit sample, glitch & framing error check)
@@ -39,5 +61,9 @@ uart_fifo/
 | **`LEDR[2]`** / **`LEDR[3]`** | TX Busy / RX FIFO Full |
 | **`LEDR[9]`** | `1 Hz` heartbeat |
 
-## Verification
-- **ModelSim (`uart_tb.sv`):** **`18 PASSED, 0 FAILED`** (`0 Errors, 0 Warnings`).
+
+## Implementation snapshot
+
+Quartus Prime Lite 24.1std reported **484 logic elements** and **288 registers**. Slow 85 C setup slack was **14.084 ns**. See the [build comparison](https://github.com/Aman4231/DE10_Lite_Portfolio#quartus-implementation) for clock order and device details.
+
+The PDF and HTML guides record earlier bring-up experiments. Use this README and the linked regression for current resource figures and simulation results.

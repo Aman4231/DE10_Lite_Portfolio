@@ -1,10 +1,30 @@
-# VGA Pong Game (640×480 @ 60 Hz — DE10-Lite)
+# VGA Pong on DE10-Lite
 
-A hardware **640×480 @ 60 Hz VGA Pong game** built for the **Terasic DE10-Lite (`10M50DAF484C7G`)**, with a **25 MHz derived pixel clock**, **12-bit RGB rendering**, **2-player manual or AI demo mode**, live score on `HEX1–HEX0`, and a self-checking full-frame timing testbench.
+A 640 x 480 VGA game in Verilog with two-player controls, an automated opponent and a full-frame timing testbench.
+
+[Original bring-up guide (PDF)](docs/vga_pong_guide.pdf) | [RTL](rtl/) | [Testbench](tb/pong_tb.sv) | [DE10-Lite portfolio](https://github.com/Aman4231/DE10_Lite_Portfolio)
+
+## Verification plan
+
+Sync windows, frame tick, blanking and ball movement. **7 checks passed** in the [recorded regression](https://github.com/Aman4231/DE10_Lite_Portfolio/blob/main/RESULTS.md).
+
+## Run the simulation
+
+From the repository root, run the following command with ModelSim on your path.
+
+~~~sh
+vsim -c -do run.do
+~~~
+
+The [simulation script](run.do) runs the default bench. For the full matrix, see the [Python runner](https://github.com/Aman4231/DE10_Lite_Portfolio/blob/main/regress.py).
+
+## Build for the board
+
+Open [the Quartus project](fpga/vga_pong.qpf) in Quartus Prime Lite with MAX 10 support installed. Select **Processing > Start Compilation**, then use **Tools > Programmer** to load the generated SOF onto the DE10-Lite.
 
 ## Files
 ```text
-vga_pong/
+fpga-vga-pong/
 ├── rtl/
 │   ├── vga_sync.v     # 800x525 HSync/VSync timing generator (active-LOW)
 │   ├── pong_game.v    # Paddle physics, ball collisions, AI mode, RGB renderer
@@ -26,5 +46,9 @@ vga_pong/
 - **`KEY[0]`:** Reset game & score.
 - **`HEX1–HEX0`:** Left / Right score (`0`–`9`).
 
-## Verification
-- **ModelSim (`pong_tb.sv`):** **`4 PASSED, 0 FAILED`** (`307,200` visible pixels, `96`-clock HSync, strictly zero RGB during blanking, ball physics).
+
+## Implementation snapshot
+
+Quartus Prime Lite 24.1std reported **506 logic elements** and **99 registers**. Slow 85 C setup slack was **19.288 / 28.818 ns**. See the [build comparison](https://github.com/Aman4231/DE10_Lite_Portfolio#quartus-implementation) for clock order and device details.
+
+The PDF and HTML guides record earlier bring-up experiments. Use this README and the linked regression for current resource figures and simulation results.
