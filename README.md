@@ -47,9 +47,23 @@ Five clean, modular, synthesizable **Verilog / SystemVerilog** projects targetin
 2. Run **Processing → Start Compilation**.
 3. Open **Tools → Programmer** → select **`USB-Blaster [USB-0]`** → flash `output_files/<project>.sof`.
 
-## Quick Start (ModelSim Simulation)
-```tcl
+## Run a ModelSim testbench
+
+From the repository root, run these commands in a terminal with ModelSim on your path. This example runs the asynchronous FIFO testbench.
+
+```sh
+cd async_fifo
 vlib work
 vlog rtl/*.v tb/*.sv
-vsim -c -lib work <tb_module> -do "run -all; quit -f"
+vsim -c work.fifo_tb -do "run -all; quit -f"
 ```
+
+For a different project, change both the directory and the simulation top. Use a separate work library in each project directory.
+
+| Directory | Simulation top |
+| --- | --- |
+| [async_fifo](async_fifo/) | `fifo_tb` |
+| [riscv_cpu](riscv_cpu/) | `riscv_tb` |
+| [tilt_sensor](tilt_sensor/) | `tilt_tb` |
+| [uart_fifo](uart_fifo/) | `uart_tb` |
+| [vga_pong](vga_pong/) | `pong_tb` |
