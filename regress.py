@@ -50,6 +50,8 @@ def simulate(folder, top, seed, wr, rd):
 
 for name, tops in PROJECTS.items():
     folder = args.root / name if args.all else args.root
+    if args.all and name == "Verilog" and not (folder/"tb/logic_check.sv").exists():
+        folder = args.root / "Verilog-GitHub"
     if not args.all and not (folder / "tb" / (tops[0]+".sv")).exists():
         continue
     for top in tops:
